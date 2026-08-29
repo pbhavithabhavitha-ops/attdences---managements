@@ -43,8 +43,6 @@ const facultySchema = new mongoose.Schema(
   }
 );
 
-facultySchema.index({ facultyId: 1 });
-facultySchema.index({ employeeId: 1 });
 facultySchema.index({ departmentId: 1 });
 
 module.exports = mongoose.model('Faculty', facultySchema);

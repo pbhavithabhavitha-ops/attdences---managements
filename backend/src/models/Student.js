@@ -70,8 +70,6 @@ const studentSchema = new mongoose.Schema(
   }
 );
 
-studentSchema.index({ studentId: 1 });
-studentSchema.index({ rollNumber: 1 });
 studentSchema.index({ departmentId: 1 });
 studentSchema.index({ classId: 1 });
 studentSchema.index({ academicYear: 1 });
