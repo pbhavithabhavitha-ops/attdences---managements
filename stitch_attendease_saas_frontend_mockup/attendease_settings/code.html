@@ -1,0 +1,437 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>AttendEase - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#0058be",
+                        "surface-dim": "#cbdbf5",
+                        "primary-fixed": "#dae2fd",
+                        "on-secondary-container": "#fefcff",
+                        "tertiary-fixed": "#fcdeb5",
+                        "surface-container-low": "#eff4ff",
+                        "surface": "#f8f9ff",
+                        "on-error-container": "#93000a",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-surface": "#0b1c30",
+                        "surface-container": "#e5eeff",
+                        "outline": "#76777d",
+                        "primary": "#000000",
+                        "primary-fixed-dim": "#bec6e0",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#213145",
+                        "on-secondary-fixed": "#001a42",
+                        "surface-variant": "#d3e4fe",
+                        "on-secondary-fixed-variant": "#004395",
+                        "on-tertiary-fixed": "#271901",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed": "#131b2e",
+                        "tertiary-fixed-dim": "#dec29a",
+                        "outline-variant": "#c6c6cd",
+                        "surface-tint": "#565e74",
+                        "secondary-container": "#2170e4",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-background": "#0b1c30",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-surface-variant": "#45464d",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#7c839b",
+                        "inverse-primary": "#bec6e0",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#dce9ff",
+                        "on-tertiary-fixed-variant": "#574425",
+                        "tertiary-container": "#271901",
+                        "on-tertiary-container": "#98805d",
+                        "tertiary": "#000000",
+                        "surface-bright": "#f8f9ff",
+                        "error": "#ba1a1a",
+                        "background": "#f8f9ff",
+                        "secondary-fixed": "#d8e2ff",
+                        "primary-container": "#131b2e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1280px",
+                        "3xl": "64px",
+                        "md": "16px",
+                        "gutter": "24px",
+                        "xl": "32px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "2xl": "48px",
+                        "xs": "4px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "display": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #f8f9ff; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased bg-background overflow-hidden flex h-screen">
+<!-- SideNavBar (Shared Component) -->
+<nav class="hidden md:flex flex-col h-full py-xl border-r border-outline-variant dark:border-outline fixed left-0 top-0 w-[280px] bg-surface dark:bg-on-surface shadow-sm z-20">
+<div class="px-lg mb-xl">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-bold text-lg">A</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-inverse-on-surface">AttendEase</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Management Suite</p>
+</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto py-md flex flex-col gap-sm px-sm">
+<!-- Inactive -->
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="calendar_today">calendar_today</span>
+<span class="font-label-md text-label-md">Attendance</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="group">group</span>
+<span class="font-label-md text-label-md">Students/Employees</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="domain">domain</span>
+<span class="font-label-md text-label-md">Classes/Departments</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="analytics">analytics</span>
+<span class="font-label-md text-label-md">Reports</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="event_busy">event_busy</span>
+<span class="font-label-md text-label-md">Leave Requests</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors" data-icon="notifications">notifications</span>
+<span class="font-label-md text-label-md">Notifications</span>
+</a>
+<!-- Active Settings Tab -->
+<a class="flex items-center gap-md px-md py-sm bg-surface-container-highest dark:bg-secondary-container text-secondary dark:text-on-secondary-container border-l-4 border-secondary rounded-r-lg shadow-sm transform scale-[0.98] duration-200" href="#" aria-current="page">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</div>
+<div class="px-sm mt-auto border-t border-outline-variant pt-md">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined group-hover:text-error transition-colors" data-icon="logout">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area Wrapper -->
+<div class="flex-1 flex flex-col md:ml-[280px] w-full md:w-[calc(100%-280px)] h-full relative">
+<!-- TopNavBar (Shared Component) -->
+<header class="flex justify-between items-center h-[64px] px-lg w-full bg-surface-container-lowest dark:bg-inverse-surface shadow-sm z-10">
+<div class="flex items-center gap-md md:hidden">
+<button class="text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="font-headline-md text-headline-md font-bold text-secondary dark:text-secondary-fixed">AttendEase</span>
+</div>
+<div class="hidden md:flex items-center bg-surface-container-low rounded-full px-md py-2 w-96 border border-outline-variant focus-within:ring-2 focus-within:ring-secondary focus-within:border-transparent transition-all">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">search</span>
+<input class="bg-transparent border-none outline-none text-body-md font-body-md w-full text-on-surface placeholder-on-surface-variant focus:ring-0 p-0" placeholder="Search settings..." type="text">
+</div>
+<div class="flex items-center gap-lg">
+<button class="text-on-surface-variant hover:text-secondary transition-colors relative group">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full group-hover:scale-110 transition-transform"></span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer hover:opacity-80 transition-opacity">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" data-alt="A professional headshot of an administrator in a well-lit, modern office environment. Soft, natural light illuminates the subject's face against a subtly blurred background of glass partitions and neutral corporate tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpxMSwToS3aU_wRNOZ7vPWprIs43dGMbw_bS6gKvdL7wF9kt7dtxrETFMeEWEiNYcljVvTrCoTPpqxd6v0e84R3ujDMa8rhVJ7q69dKnIUswXkwFy8VncMReDpZNiIO9-GJAIyn8VaRsN_IYWm8jSc4__dXyxFKsMrqMdQTaoLqQmbEfXDu3fFIzSMmUMaFvZA5cRgd64a3l_JoCVSCHOUDpXAniIH0YkU1T0_BgqcQdHOjYDeOKoq">
+</div>
+</div>
+</header>
+<!-- Settings Canvas -->
+<main class="flex-1 overflow-y-auto p-4 md:p-2xl w-full max-w-container-max mx-auto relative z-0">
+<!-- Header Section -->
+<div class="mb-xl">
+<h2 class="font-display text-display text-on-surface mb-xs tracking-tight">System Settings</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Configure platform preferences, organizational rules, and personal details.</p>
+</div>
+<!-- Bento Grid Layout for Settings -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg pb-2xl">
+<!-- Left Column (Profile & Theme) -->
+<div class="lg:col-span-4 flex flex-col gap-lg">
+<!-- Profile Settings Card -->
+<div class="glass-panel rounded-xl p-lg shadow-sm border-t border-l border-white/50 relative overflow-hidden group">
+<!-- Decorative gradient blob -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-secondary/10 rounded-full blur-2xl group-hover:bg-secondary/20 transition-colors duration-500"></div>
+<div class="flex items-center gap-sm mb-md relative z-10">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">person</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Profile</h3>
+</div>
+<div class="flex flex-col items-center mb-lg relative z-10">
+<div class="w-24 h-24 rounded-full overflow-hidden mb-sm border-2 border-surface shadow-sm relative group cursor-pointer">
+<img alt="Profile avatar" class="w-full h-full object-cover" data-alt="A close-up, high-quality professional portrait of a modern office worker. The lighting is crisp and bright, highlighting a polished, approachable demeanor. The background is a soft, indistinct modern architectural space in neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBiLJF_w0LJUBKPgt9bnCMIbrE-vRd555a3quFtwI7d-8D2kz9_o8IMAhNqsw1mjuJjDh8Zr6tGnSwNSANRCIs5FqatCA1qrPe90qWu37v_x-bslii5TeqR9WjbAtCLST3_jxrGU6sAAnWD-VdmNThfpvFi2XTuPRopc-Skc8M0ArgyFR43ElX3B0x-x1nMh_a8rdlAUmxwP1nFlMq0f8SASb47hh--MATqAxCZ_d-ABNhsejvUQL1a">
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white">photo_camera</span>
+</div>
+</div>
+<button class="font-label-sm text-label-sm text-secondary hover:underline">Change Photo</button>
+</div>
+<form class="flex flex-col gap-md relative z-10">
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Full Name</label>
+<input class="bg-surface-container-lowest border border-outline-variant rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow" type="text" value="Jane Administrator">
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Email Address</label>
+<input class="bg-surface-container-lowest border border-outline-variant rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow" type="email" value="admin@attendease.com">
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Role</label>
+<input class="bg-surface-container-low border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface-variant cursor-not-allowed" disabled="" type="text" value="Super Admin">
+</div>
+<button class="mt-sm w-full bg-secondary text-on-secondary rounded-[16px] py-3 px-lg font-label-md text-label-md shadow-sm hover:bg-secondary-container transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-secondary" type="button">
+                                Save Profile
+                            </button>
+</form>
+</div>
+<!-- Theme Settings Card -->
+<div class="bg-surface-container-lowest rounded-xl p-lg shadow-sm border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-sm mb-md">
+<span class="material-symbols-outlined text-on-surface-variant">palette</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Appearance</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Select your preferred interface theme.</p>
+<div class="grid grid-cols-2 gap-md mb-lg">
+<!-- Light Mode Option -->
+<button class="flex flex-col items-center p-md rounded-lg border-2 border-secondary bg-surface-container-low transition-all relative overflow-hidden">
+<div class="w-full h-16 bg-white rounded border border-outline-variant/20 mb-sm shadow-sm flex flex-col p-2 gap-1">
+<div class="w-full h-2 bg-surface-container-highest rounded"></div>
+<div class="flex gap-1 h-full">
+<div class="w-1/3 h-full bg-surface-container rounded"></div>
+<div class="w-2/3 h-full bg-white rounded border border-outline-variant/10"></div>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">light_mode</span> Light
+                                    </span>
+<div class="absolute top-2 right-2 w-4 h-4 rounded-full bg-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-[10px]" style="font-variation-settings: 'wght' 700;">check</span>
+</div>
+</button>
+<!-- Dark Mode Option -->
+<button class="flex flex-col items-center p-md rounded-lg border-2 border-transparent hover:border-outline-variant bg-surface transition-all">
+<div class="w-full h-16 bg-inverse-surface rounded border border-outline-variant/20 mb-sm shadow-sm flex flex-col p-2 gap-1">
+<div class="w-full h-2 bg-on-surface rounded opacity-30"></div>
+<div class="flex gap-1 h-full">
+<div class="w-1/3 h-full bg-on-surface rounded opacity-50"></div>
+<div class="w-2/3 h-full bg-inverse-surface rounded border border-outline-variant/10"></div>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">dark_mode</span> Dark
+                                    </span>
+</button>
+</div>
+</div>
+<button class="w-full bg-transparent border-2 border-secondary text-secondary rounded-[16px] py-2 px-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+                            Apply Theme
+                        </button>
+</div>
+</div>
+<!-- Right Column (Organization & Rules) -->
+<div class="lg:col-span-8 flex flex-col gap-lg">
+<!-- Organization Details Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_4px_rgba(15,23,42,0.05)] border border-outline-variant/20">
+<div class="p-lg border-b border-outline-variant/20 flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">business</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Organization Details</h3>
+</div>
+</div>
+<div class="p-lg">
+<form class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="flex flex-col gap-xs md:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Organization Name</label>
+<input class="bg-surface border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow" type="text" value="Acme Educational Institute">
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Industry</label>
+<select class="bg-surface border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow appearance-none">
+<option>Education</option>
+<option>Corporate</option>
+<option>Healthcare</option>
+<option>Other</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Timezone</label>
+<select class="bg-surface border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow appearance-none">
+<option>America/New_York (EST/EDT)</option>
+<option>America/Chicago (CST/CDT)</option>
+<option>America/Los_Angeles (PST/PDT)</option>
+<option>Europe/London (GMT/BST)</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs md:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Headquarters Address</label>
+<textarea class="bg-surface border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-shadow resize-none" rows="2">123 Innovation Drive, Tech Campus, Suite 400</textarea>
+</div>
+<div class="md:col-span-2 flex justify-end mt-sm">
+<button class="bg-secondary text-on-secondary rounded-[16px] py-2 px-xl font-label-md text-label-md shadow-sm hover:bg-secondary-container transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-secondary" type="button">
+                                        Update Organization
+                                    </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Attendance Rules Card (High-density complex UI) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_4px_rgba(15,23,42,0.05)] border border-outline-variant/20 overflow-hidden relative">
+<!-- Subtle structural pattern bg -->
+<div class="absolute inset-0 opacity-[0.02] pointer-events-none" style="background-image: radial-gradient(#0058be 1px, transparent 1px); background-size: 16px 16px;"></div>
+<div class="p-lg border-b border-outline-variant/20 flex justify-between items-center relative z-10 bg-white/80 backdrop-blur-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">rule</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Attendance Rules</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure global tracking parameters.</p>
+</div>
+</div>
+<div class="bg-surface-container-highest px-3 py-1 rounded-full border border-secondary/20">
+<span class="font-label-sm text-label-sm text-secondary">Global Policy Active</span>
+</div>
+</div>
+<div class="p-lg relative z-10 space-y-xl">
+<!-- Rule Section 1: Timing -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg items-start border-b border-outline-variant/10 pb-xl">
+<div class="md:col-span-4">
+<h4 class="font-label-md text-label-md text-on-surface flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">schedule</span> Work Hours
+                                    </h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Define standard operating hours for baseline attendance calculations.</p>
+</div>
+<div class="md:col-span-8 grid grid-cols-2 gap-md bg-surface p-md rounded-lg border border-outline-variant/30">
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Standard Start Time</label>
+<input class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary outline-none" type="time" value="09:00">
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Standard End Time</label>
+<input class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg px-md py-sm font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-secondary outline-none" type="time" value="17:00">
+</div>
+</div>
+</div>
+<!-- Rule Section 2: Grace Periods (Interactive Slider concept) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg items-start border-b border-outline-variant/10 pb-xl">
+<div class="md:col-span-4">
+<h4 class="font-label-md text-label-md text-on-surface flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">hourglass_empty</span> Grace Periods
+                                    </h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Buffer time before a check-in is flagged as "Late".</p>
+</div>
+<div class="md:col-span-8 flex flex-col gap-md">
+<div class="flex items-center justify-between mb-xs">
+<span class="font-body-md text-body-md text-on-surface">Late Arrival Buffer</span>
+<span class="font-headline-md text-headline-md text-secondary">15 <span class="font-body-sm text-body-sm text-on-surface-variant">mins</span></span>
+</div>
+<input class="w-full h-2 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-secondary" max="60" min="0" type="range" value="15">
+<div class="flex justify-between text-label-sm font-label-sm text-on-surface-variant mt-1">
+<span class="">Strict (0 min)</span>
+<span class="">Lenient (60 mins)</span>
+</div>
+<div class="mt-md p-md bg-surface-container-low rounded-lg border border-secondary/20 flex gap-md items-start">
+<span class="material-symbols-outlined text-secondary mt-0.5">info</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Check-ins recorded between 09:01 and 09:15 will be marked as "Present". Check-ins after 09:15 will automatically flag as "Late".</p>
+</div>
+</div>
+</div>
+<!-- Rule Section 3: Geofencing Toggle -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg items-center">
+<div class="md:col-span-8">
+<h4 class="font-label-md text-label-md text-on-surface flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">location_on</span> Geofence Enforcement
+                                    </h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Require users to be within designated campus/office boundaries to log attendance.</p>
+</div>
+<div class="md:col-span-4 flex justify-end">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value="">
+<div class="w-14 h-7 bg-surface-variant peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+<div class="flex justify-end pt-md mt-md border-t border-outline-variant/10">
+<button class="bg-secondary text-on-secondary rounded-[16px] py-2 px-xl font-label-md text-label-md shadow-sm hover:bg-secondary-container transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-secondary" type="button">
+                                    Save Rule Configuration
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom spacing for mobile -->
+<div class="h-8 md:hidden"></div>
+</main>
+</div>
+
+
+</body></html>

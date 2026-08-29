@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AttendEase - Students/Employees</title>
+<meta name="description" content="Manage personnel records and track attendance status for all employees and students.">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: { "secondary": "#0058be", "surface-dim": "#cbdbf5", "surface-container-low": "#eff4ff", "surface": "#f8f9ff", "on-error-container": "#93000a", "surface-container-highest": "#d3e4fe", "on-surface": "#0b1c30", "surface-container": "#e5eeff", "outline": "#76777d", "primary": "#000000", "primary-fixed-dim": "#bec6e0", "surface-container-lowest": "#ffffff", "inverse-surface": "#213145", "surface-variant": "#d3e4fe", "on-secondary": "#ffffff", "on-error": "#ffffff", "outline-variant": "#c6c6cd", "secondary-container": "#2170e4", "secondary-fixed-dim": "#adc6ff", "on-background": "#0b1c30", "inverse-on-surface": "#eaf1ff", "on-surface-variant": "#45464d", "on-primary": "#ffffff", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "background": "#f8f9ff", "secondary-fixed": "#d8e2ff", "primary-container": "#131b2e", "error-container": "#ffdad6", "surface-container-high": "#dce9ff", "tertiary-fixed": "#fcdeb5", "on-tertiary-container": "#98805d", "tertiary-container": "#271901" },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: { "container-max": "1280px", "3xl": "64px", "md": "16px", "gutter": "24px", "xl": "32px", "unit": "4px", "sm": "8px", "lg": "24px", "2xl": "48px", "xs": "4px" },
+        fontFamily: { "label-md": ["Inter"], "body-lg": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], "headline-lg-mobile": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "display": ["Inter"] },
+        fontSize: { "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }], "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }], "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }], "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }], "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }], "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dce9ff; border-radius: 9999px; }
+</style>
+</head>
+<body class="bg-surface text-on-surface flex h-screen overflow-hidden font-body-md">
+
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col h-full py-xl border-r border-outline-variant fixed left-0 top-0 w-[280px] bg-surface shadow-sm z-20">
+  <div class="px-lg mb-xl flex items-center gap-md">
+    <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-on-secondary font-bold text-lg">AE</div>
+    <div><h1 class="font-headline-md text-headline-md font-bold text-on-surface">AttendEase</h1><p class="font-body-sm text-body-sm text-on-surface-variant">Management Suite</p></div>
+  </div>
+  <ul class="flex-1 flex flex-col gap-sm">
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span class="font-label-md text-label-md">Dashboard</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="attendance.html"><span class="material-symbols-outlined">calendar_today</span><span class="font-label-md text-label-md">Attendance</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm bg-surface-container-highest text-secondary border-l-4 border-secondary transition-colors duration-200 mx-sm rounded-r-lg" href="employees.html"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span><span class="font-label-md text-label-md">Students/Employees</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="#"><span class="material-symbols-outlined">domain</span><span class="font-label-md text-label-md">Classes/Departments</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="reports.html"><span class="material-symbols-outlined">analytics</span><span class="font-label-md text-label-md">Reports</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="leave.html"><span class="material-symbols-outlined">event_busy</span><span class="font-label-md text-label-md">Leave Requests</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="#"><span class="material-symbols-outlined">notifications</span><span class="font-label-md text-label-md">Notifications</span></a></li>
+    <li><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 mx-sm rounded-lg" href="settings.html"><span class="material-symbols-outlined">settings</span><span class="font-label-md text-label-md">Settings</span></a></li>
+  </ul>
+  <div class="mt-auto pt-md px-sm border-t border-outline-variant/50">
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 rounded-lg" href="index.html"><span class="material-symbols-outlined">logout</span><span class="font-label-md text-label-md">Logout</span></a>
+  </div>
+</nav>
+
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col md:ml-[280px] w-full overflow-hidden">
+  <!-- TopNavBar -->
+  <header class="flex justify-between items-center h-[64px] px-lg w-full bg-surface-container-lowest border-b border-outline-variant shadow-sm z-10 shrink-0">
+    <div class="flex items-center gap-md w-full max-w-md">
+      <button class="md:hidden p-sm text-secondary mr-2" id="mobile-menu-btn"><span class="material-symbols-outlined">menu</span></button>
+      <div class="relative w-full hidden md:block">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+        <input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full font-body-sm text-body-sm text-on-surface focus:ring-2 focus:ring-secondary transition-all outline-none" placeholder="Search across workspace..." type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-lg">
+      <button class="text-on-surface-variant hover:text-secondary transition-colors duration-150"><span class="material-symbols-outlined">notifications</span></button>
+      <img alt="User Profile Avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80"/>
+    </div>
+  </header>
+
+  <!-- Main Canvas -->
+  <main class="flex-1 overflow-y-auto p-gutter lg:p-2xl bg-background">
+    <div class="max-w-container-max mx-auto space-y-lg">
+      <!-- Page Header & Actions -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-md">
+        <div>
+          <h2 class="font-headline-lg text-headline-lg font-semibold text-on-surface">Students / Employees</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Manage personnel records and track attendance status.</p>
+        </div>
+        <button class="flex items-center gap-sm bg-secondary text-on-secondary px-lg py-sm rounded-lg font-label-md text-label-md hover:bg-secondary/90 transition-colors shadow-sm" id="add-new-btn">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">add</span>
+          Add New
+        </button>
+      </div>
+
+      <!-- Filters & Controls Bar -->
+      <div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/30 flex flex-wrap gap-md items-center justify-between">
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">filter_list</span>
+            <select id="dept-filter" class="pl-10 pr-8 py-2 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:ring-2 focus:ring-secondary outline-none appearance-none cursor-pointer">
+              <option value="">All Departments</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Design">Design</option>
+              <option value="Product">Product</option>
+              <option value="Sales">Sales</option>
+              <option value="HR">HR</option>
+            </select>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">rule</span>
+            <select id="status-filter" class="pl-10 pr-8 py-2 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:ring-2 focus:ring-secondary outline-none appearance-none cursor-pointer">
+              <option value="">Any Status</option>
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+          <span id="showing-count">Showing 1-15 of 15</span>
+        </div>
+      </div>
+
+      <!-- Data Table Container -->
+      <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/30 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low/50 border-b border-outline-variant/50">
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Profile</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Name & ID</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Contact</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Department</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Attendance</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Status</th>
+                <th class="py-sm px-md font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/30" id="table-body"></tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <div class="flex items-center justify-between p-md border-t border-outline-variant/30 bg-surface-container-lowest">
+          <button class="flex items-center gap-xs px-sm py-xs border border-outline-variant rounded-md text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 font-label-md text-label-md" disabled>
+            <span class="material-symbols-outlined text-[18px]">chevron_left</span>Prev
+          </button>
+          <div class="flex items-center gap-xs font-body-sm text-body-sm">
+            <button class="w-8 h-8 flex items-center justify-center rounded-md bg-secondary text-on-secondary font-medium">1</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-container-low text-on-surface-variant">2</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-container-low text-on-surface-variant">3</button>
+            <span class="text-on-surface-variant">...</span>
+            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-container-low text-on-surface-variant">10</button>
+          </div>
+          <button class="flex items-center gap-xs px-sm py-xs border border-outline-variant rounded-md text-on-surface-variant hover:bg-surface-container-low font-label-md text-label-md">
+            Next<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add New Modal -->
+<div class="fixed inset-0 bg-on-surface/40 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300" id="add-modal">
+  <div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-lg border border-outline-variant/20 overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+    <div class="flex justify-between items-center p-md border-b border-outline-variant/30">
+      <h3 class="font-headline-md text-headline-md text-on-surface">Add New Record</h3>
+      <button class="text-on-surface-variant hover:text-error transition-colors p-1 rounded-full hover:bg-error-container" id="close-modal-btn"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="p-lg overflow-y-auto font-body-md text-body-md">
+      <form class="space-y-md" id="add-employee-form">
+        <div class="grid grid-cols-2 gap-md">
+          <div class="space-y-sm"><label class="block font-label-md text-label-md text-on-surface">First Name</label><input class="w-full p-sm bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary outline-none" type="text" placeholder="John"/></div>
+          <div class="space-y-sm"><label class="block font-label-md text-label-md text-on-surface">Last Name</label><input class="w-full p-sm bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary outline-none" type="text" placeholder="Doe"/></div>
+        </div>
+        <div class="space-y-sm"><label class="block font-label-md text-label-md text-on-surface">Email Address</label><input class="w-full p-sm bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary outline-none" type="email" placeholder="john.doe@company.com"/></div>
+        <div class="grid grid-cols-2 gap-md">
+          <div class="space-y-sm"><label class="block font-label-md text-label-md text-on-surface">Department</label><select class="w-full p-sm bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary outline-none"><option>Engineering</option><option>Design</option><option>Marketing</option><option>HR</option><option>Sales</option></select></div>
+          <div class="space-y-sm"><label class="block font-label-md text-label-md text-on-surface">Role Type</label><select class="w-full p-sm bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-secondary outline-none"><option>Employee</option><option>Student</option><option>Contractor</option></select></div>
+        </div>
+      </form>
+    </div>
+    <div class="p-md border-t border-outline-variant/30 flex justify-end gap-sm bg-surface-container-low">
+      <button class="px-md py-sm rounded-lg font-label-md text-label-md text-secondary border border-secondary hover:bg-surface-container-highest transition-colors" id="cancel-modal-btn">Cancel</button>
+      <button class="px-md py-sm rounded-lg font-label-md text-label-md text-on-secondary bg-secondary hover:bg-secondary/90 transition-colors" id="save-record-btn">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="fixed inset-0 bg-on-surface/40 z-30 opacity-0 pointer-events-none transition-opacity duration-300" id="mobile-overlay"></div>
+<nav class="fixed left-0 top-0 h-full w-[280px] bg-surface shadow-lg flex flex-col py-xl border-r border-outline-variant z-40 transform -translate-x-full transition-transform duration-300" id="mobile-sidebar">
+  <div class="px-lg mb-xl flex items-center justify-between">
+    <div class="flex items-center gap-md"><div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-on-secondary font-bold">AE</div><div><h1 class="font-headline-md text-headline-md font-bold text-on-surface">AttendEase</h1><p class="font-label-sm text-label-sm text-secondary">Management Suite</p></div></div>
+    <button class="text-on-surface-variant p-2" id="close-mobile-nav"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="flex-1 overflow-y-auto space-y-unit">
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span class="font-label-md text-label-md">Dashboard</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="attendance.html"><span class="material-symbols-outlined">calendar_today</span><span class="font-label-md text-label-md">Attendance</span></a>
+    <a class="flex items-center gap-md px-md py-sm bg-surface-container-highest text-secondary border-l-4 border-secondary mx-sm rounded-r-lg" href="employees.html"><span class="material-symbols-outlined">group</span><span class="font-label-md text-label-md">Students/Employees</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="reports.html"><span class="material-symbols-outlined">analytics</span><span class="font-label-md text-label-md">Reports</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="leave.html"><span class="material-symbols-outlined">event_busy</span><span class="font-label-md text-label-md">Leave Requests</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="settings.html"><span class="material-symbols-outlined">settings</span><span class="font-label-md text-label-md">Settings</span></a>
+  </div>
+  <div class="px-sm border-t border-outline-variant pt-md"><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low rounded-lg" href="index.html"><span class="material-symbols-outlined">logout</span><span class="font-label-md text-label-md">Logout</span></a></div>
+</nav>
+
+<script src="api.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+  // Auth guard
+  if (!AttendEaseAPI.requireAuth()) return;
+
+  // Logout handlers
+  document.querySelectorAll('a[href="index.html"]').forEach(link => {
+    link.addEventListener('click', async function(e) {
+      e.preventDefault();
+      await AttendEaseAPI.logout();
+    });
+  });
+
+  let allEmployees = [];
+
+  function getStatusBadge(status) {
+    if (status === 'Active' || status === 'active') return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-surface-container-highest text-secondary border border-secondary/20">Active</span>`;
+    if (status === 'On Leave' || status === 'on-leave') return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-tertiary-fixed text-on-tertiary-container border border-tertiary-container/20">On Leave</span>`;
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">Inactive</span>`;
+  }
+
+  function renderTable(employees) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = employees.map(emp => {
+      // mapping backend Student model fields to UI fields
+      const name = emp.userId?.name || emp.name || 'Unknown';
+      const email = emp.userId?.email || emp.email || '';
+      const photo = emp.userId?.profileImage || emp.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=random';
+      const id = emp.rollNumber || emp.studentId || emp.id || 'N/A';
+      const deptName = emp.departmentId?.name || emp.dept || 'Unassigned';
+      const status = emp.status || 'Active';
+      const att = Math.floor(emp.overallAttendancePercentage) || 0;
+
+      return `
+      <tr class="hover:bg-surface-container-low/50 transition-colors group cursor-pointer">
+        <td class="py-sm px-md whitespace-nowrap">
+          <img src="${photo}" class="h-10 w-10 rounded-full object-cover border border-outline-variant/50" alt="${name}">
+        </td>
+        <td class="py-sm px-md whitespace-nowrap">
+          <div class="font-label-md text-label-md text-on-surface">${name}</div>
+          <div class="font-body-sm text-body-sm text-on-surface-variant">ID: ${id}</div>
+        </td>
+        <td class="py-sm px-md whitespace-nowrap">
+          <div class="font-body-sm text-body-sm text-on-surface">${email}</div>
+        </td>
+        <td class="py-sm px-md whitespace-nowrap font-body-sm text-body-sm text-on-surface">${deptName}</td>
+        <td class="py-sm px-md whitespace-nowrap">
+          <div class="flex items-center gap-sm">
+            <div class="w-16 h-2 bg-surface-variant rounded-full overflow-hidden">
+              <div class="h-full bg-secondary rounded-full" style="width: ${att}%"></div>
+            </div>
+            <span class="font-label-sm text-label-sm ${att < 80 ? 'text-error' : 'text-on-surface'}">${att}%</span>
+          </div>
+        </td>
+        <td class="py-sm px-md whitespace-nowrap">${getStatusBadge(status)}</td>
+        <td class="py-sm px-md whitespace-nowrap text-right">
+          <div class="flex items-center justify-end gap-xs opacity-0 group-hover:opacity-100 transition-opacity">
+            <a href="employee-profile.html" class="p-1 text-on-surface-variant hover:text-secondary hover:bg-surface-container-highest rounded-md transition-colors" title="View"><span class="material-symbols-outlined text-[20px]">visibility</span></a>
+            <button class="p-1 text-on-surface-variant hover:text-secondary hover:bg-surface-container-highest rounded-md transition-colors" title="Edit"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+            <button class="p-1 text-on-surface-variant hover:text-error hover:bg-error-container rounded-md transition-colors" title="Delete"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+          </div>
+        </td>
+      </tr>
+    `}).join('');
+    document.getElementById('showing-count').textContent = `Showing 1-${employees.length} of ${employees.length}`;
+  }
+
+  async function fetchEmployees() {
+    const res = await AttendEaseAPI.getStudents();
+    if (res && res.success && res.data) {
+      allEmployees = Array.isArray(res.data) ? res.data : res.data.data || [];
+    } else {
+      allEmployees = [];
+    }
+    renderTable(allEmployees);
+  }
+
+  function applyFilters() {
+    const dept = document.getElementById('dept-filter').value;
+    const status = document.getElementById('status-filter').value;
+    const filtered = allEmployees.filter(e => {
+        const empDept = e.departmentId?.name || e.dept || 'Unassigned';
+        const empStatus = e.status || 'Active';
+        return (!dept || empDept === dept) && (!status || empStatus === status);
+    });
+    renderTable(filtered);
+  }
+
+  document.getElementById('dept-filter').addEventListener('change', applyFilters);
+  document.getElementById('status-filter').addEventListener('change', applyFilters);
+
+  // Modal
+  const modal = document.getElementById('add-modal');
+  const modalContent = modal.querySelector('div');
+  const addBtn = document.getElementById('add-new-btn');
+  const closeBtn = document.getElementById('close-modal-btn');
+  const cancelBtn = document.getElementById('cancel-modal-btn');
+  const saveBtn = document.getElementById('save-record-btn');
+
+  function openModal() { modal.classList.remove('opacity-0', 'pointer-events-none'); modalContent.classList.remove('scale-95'); modalContent.classList.add('scale-100'); }
+  function closeModal() { modal.classList.add('opacity-0', 'pointer-events-none'); modalContent.classList.remove('scale-100'); modalContent.classList.add('scale-95'); }
+  addBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  
+  saveBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    saveBtn.textContent = 'Saving...';
+    
+    const inputs = document.querySelectorAll('#add-employee-form input, #add-employee-form select');
+    const payload = {
+        name: inputs[0].value + ' ' + inputs[1].value,
+        email: inputs[2].value,
+        department: inputs[3].value,
+        role: inputs[4].value
+    };
+
+    const res = await AttendEaseAPI.createStudent(payload);
+    if(res && res.success) {
+        closeModal();
+        saveBtn.textContent = 'Save Record';
+        await fetchEmployees();
+    } else {
+        alert("Failed to save record: " + (res ? res.message : 'Unknown error'));
+        saveBtn.textContent = 'Save Record';
+    }
+  });
+
+  // Mobile menu
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileSidebar = document.getElementById('mobile-sidebar');
+  const mobileOverlay = document.getElementById('mobile-overlay');
+  const closeMobileNav = document.getElementById('close-mobile-nav');
+  function openMob() { mobileSidebar.classList.remove('-translate-x-full'); mobileOverlay.classList.remove('opacity-0', 'pointer-events-none'); }
+  function closeMob() { mobileSidebar.classList.add('-translate-x-full'); mobileOverlay.classList.add('opacity-0', 'pointer-events-none'); }
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMob);
+  if (closeMobileNav) closeMobileNav.addEventListener('click', closeMob);
+  if (mobileOverlay) mobileOverlay.addEventListener('click', closeMob);
+
+  await fetchEmployees();
+});
+</script>
+</body>
+</html>

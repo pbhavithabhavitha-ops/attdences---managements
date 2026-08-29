@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AttendEase - Attendance Management</title>
+<meta name="description" content="Manage and review daily attendance records for your organization.">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "secondary": "#0058be", "surface-dim": "#cbdbf5", "surface-container-low": "#eff4ff", "surface": "#f8f9ff", "on-error-container": "#93000a", "surface-container-highest": "#d3e4fe", "on-surface": "#0b1c30", "surface-container": "#e5eeff", "outline": "#76777d", "primary": "#000000", "primary-fixed-dim": "#bec6e0", "surface-container-lowest": "#ffffff", "inverse-surface": "#213145", "surface-variant": "#d3e4fe", "on-secondary": "#ffffff", "on-error": "#ffffff", "outline-variant": "#c6c6cd", "secondary-container": "#2170e4", "secondary-fixed-dim": "#adc6ff", "on-background": "#0b1c30", "inverse-on-surface": "#eaf1ff", "on-surface-variant": "#45464d", "on-primary": "#ffffff", "tertiary-container": "#271901", "on-tertiary-container": "#98805d", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "background": "#f8f9ff", "secondary-fixed": "#d8e2ff", "primary-container": "#131b2e", "error-container": "#ffdad6", "surface-container-high": "#dce9ff", "tertiary-fixed": "#fcdeb5"
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: { "container-max": "1280px", "3xl": "64px", "md": "16px", "gutter": "24px", "xl": "32px", "unit": "4px", "sm": "8px", "lg": "24px", "2xl": "48px", "xs": "4px" },
+        fontFamily: { "label-md": ["Inter"], "body-lg": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], "headline-lg-mobile": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "display": ["Inter"] },
+        fontSize: {
+          "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+          "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+          "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+          "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }],
+          "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+          "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+          "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+          "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+          "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .material-symbols-outlined.fill-icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dce9ff; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #bec6e0; }
+  .table-row-hover { transition: background-color 0.2s ease; }
+  .table-row-hover:hover { background-color: #eff4ff; }
+</style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full w-[280px] bg-surface shadow-sm border-r border-outline-variant flex flex-col z-20 hidden md:flex">
+  <div class="py-xl px-lg flex flex-col items-start gap-sm">
+    <div class="flex items-center gap-md">
+      <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-on-secondary font-bold text-lg">AE</div>
+      <div>
+        <span class="font-headline-md text-headline-md font-bold text-on-surface">AttendEase</span>
+        <p class="font-label-sm text-label-sm text-on-surface-variant">Management Suite</p>
+      </div>
+    </div>
+  </div>
+  <div class="flex-1 flex flex-col py-md w-full">
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span class="font-label-md text-label-md">Dashboard</span></a>
+    <a class="flex items-center gap-md px-md py-sm bg-surface-container-highest text-secondary border-l-4 border-secondary w-full scale-[0.98] duration-200" href="attendance.html"><span class="material-symbols-outlined fill-icon">calendar_today</span><span class="font-label-md text-label-md">Attendance</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="employees.html"><span class="material-symbols-outlined">group</span><span class="font-label-md text-label-md">Students/Employees</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="#"><span class="material-symbols-outlined">domain</span><span class="font-label-md text-label-md">Classes/Departments</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="reports.html"><span class="material-symbols-outlined">analytics</span><span class="font-label-md text-label-md">Reports</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="leave.html"><span class="material-symbols-outlined">event_busy</span><span class="font-label-md text-label-md">Leave Requests</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="#"><span class="material-symbols-outlined">notifications</span><span class="font-label-md text-label-md">Notifications</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="settings.html"><span class="material-symbols-outlined">settings</span><span class="font-label-md text-label-md">Settings</span></a>
+  </div>
+  <div class="py-md w-full border-t border-outline-variant">
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low transition-colors w-full" href="index.html"><span class="material-symbols-outlined">logout</span><span class="font-label-md text-label-md">Logout</span></a>
+  </div>
+</nav>
+
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col md:ml-[280px] w-full min-h-screen">
+  <!-- TopNavBar -->
+  <header class="flex justify-between items-center h-[64px] px-lg w-full bg-surface-container-lowest shadow-sm sticky top-0 z-10 border-b border-outline-variant">
+    <div class="flex items-center gap-md w-1/3">
+      <button class="md:hidden p-sm text-secondary" id="mobile-menu-btn"><span class="material-symbols-outlined">menu</span></button>
+      <div class="relative w-full max-w-sm hidden md:block">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        <input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-lg font-body-sm text-body-sm focus:ring-2 focus:ring-secondary focus:outline-none transition-all" placeholder="Search..." type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center justify-end gap-md">
+      <button class="p-2 text-on-surface-variant hover:text-secondary hover:bg-surface-container-low rounded-full transition-all"><span class="material-symbols-outlined">notifications</span></button>
+      <div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant bg-surface-container-high flex items-center justify-center">
+        <img alt="User Profile Avatar" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80"/>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="flex-1 p-md md:p-2xl flex flex-col gap-lg">
+    <!-- Page Header & Actions -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-md mb-sm">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-unit">Attendance Log</h1>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Manage and review daily attendance records.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <button id="mark-all-btn" class="bg-secondary text-on-secondary px-md py-2 rounded-lg font-label-md text-label-md shadow-sm hover:opacity-90 transition-opacity flex items-center gap-sm">
+          <span class="material-symbols-outlined text-sm">done_all</span>
+          Mark All Present
+        </button>
+        <button id="save-btn" class="bg-[#10b981] text-white px-md py-2 rounded-lg font-label-md text-label-md shadow-sm hover:opacity-90 transition-opacity flex items-center gap-sm">
+          <span class="material-symbols-outlined text-sm">save</span>
+          Save
+        </button>
+        <button class="border border-secondary text-secondary px-md py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-sm">
+          <span class="material-symbols-outlined text-sm">download</span>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="bg-surface-container-lowest rounded-xl shadow-sm p-md flex flex-col md:flex-row gap-md items-center justify-between border border-outline-variant/30">
+      <div class="flex flex-wrap items-center gap-md w-full md:w-auto">
+        <div class="relative min-w-[160px]">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">event</span>
+          <input class="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant/50 rounded-lg font-body-sm text-body-sm focus:ring-2 focus:ring-secondary focus:border-secondary outline-none text-on-surface" type="date" id="date-filter" value="2023-10-25"/>
+        </div>
+        <div class="relative min-w-[180px]">
+          <select id="dept-filter" class="w-full pl-4 pr-10 py-2 bg-surface border border-outline-variant/50 rounded-lg font-body-sm text-body-sm focus:ring-2 focus:ring-secondary focus:border-secondary outline-none appearance-none text-on-surface">
+            <option value="">All Departments</option>
+            <option value="engineering">Engineering</option>
+            <option value="design">Design</option>
+            <option value="marketing">Marketing</option>
+            <option value="hr">Human Resources</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+        </div>
+      </div>
+      <div class="relative w-full md:w-64">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        <input id="search-filter" class="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant/50 rounded-lg font-body-sm text-body-sm focus:ring-2 focus:ring-secondary focus:border-secondary outline-none text-on-surface" placeholder="Search name or ID..." type="text"/>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border border-outline-variant/30 flex-1 flex flex-col">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+          <thead>
+            <tr class="bg-surface border-b border-outline-variant/50">
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Employee</th>
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">ID</th>
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Department</th>
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Time In</th>
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Status</th>
+              <th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/30" id="attendance-tbody">
+            <!-- Rows will be generated by JS -->
+          </tbody>
+        </table>
+      </div>
+      <!-- Pagination -->
+      <div class="bg-surface border-t border-outline-variant/50 p-4 flex items-center justify-between">
+        <span class="font-body-sm text-body-sm text-on-surface-variant" id="page-info">Showing 1 to 10 of 45 entries</span>
+        <div class="flex items-center gap-1">
+          <button id="prev-btn" class="p-1 rounded text-on-surface-variant hover:bg-surface-container-highest disabled:opacity-50" disabled>
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <button class="w-8 h-8 rounded bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center" id="page-1">1</button>
+          <button class="w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-highest font-label-sm text-label-sm flex items-center justify-center" id="page-2">2</button>
+          <button class="w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-highest font-label-sm text-label-sm flex items-center justify-center" id="page-3">3</button>
+          <span class="px-1 text-on-surface-variant">...</span>
+          <button id="next-btn" class="p-1 rounded text-on-surface-variant hover:bg-surface-container-highest">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="fixed inset-0 bg-on-surface/40 z-30 opacity-0 pointer-events-none transition-opacity duration-300" id="mobile-overlay"></div>
+<nav class="fixed left-0 top-0 h-full w-[280px] bg-surface shadow-lg flex flex-col py-xl border-r border-outline-variant z-40 transform -translate-x-full transition-transform duration-300" id="mobile-sidebar">
+  <div class="px-lg mb-xl flex items-center justify-between">
+    <div class="flex items-center gap-md"><div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-on-secondary font-bold">AE</div><div><h1 class="font-headline-md text-headline-md font-bold text-on-surface">AttendEase</h1><p class="font-label-sm text-label-sm text-secondary">Management Suite</p></div></div>
+    <button class="text-on-surface-variant p-2" id="close-mobile-nav"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="flex-1 overflow-y-auto space-y-unit">
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span class="font-label-md text-label-md">Dashboard</span></a>
+    <a class="flex items-center gap-md px-md py-sm bg-surface-container-highest text-secondary border-l-4 border-secondary mx-sm rounded-r-lg" href="attendance.html"><span class="material-symbols-outlined fill-icon">calendar_today</span><span class="font-label-md text-label-md">Attendance</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="employees.html"><span class="material-symbols-outlined">group</span><span class="font-label-md text-label-md">Students/Employees</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="reports.html"><span class="material-symbols-outlined">analytics</span><span class="font-label-md text-label-md">Reports</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="leave.html"><span class="material-symbols-outlined">event_busy</span><span class="font-label-md text-label-md">Leave Requests</span></a>
+    <a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low mx-sm rounded-lg" href="settings.html"><span class="material-symbols-outlined">settings</span><span class="font-label-md text-label-md">Settings</span></a>
+  </div>
+  <div class="px-sm border-t border-outline-variant pt-md"><a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-low rounded-lg" href="index.html"><span class="material-symbols-outlined">logout</span><span class="font-label-md text-label-md">Logout</span></a></div>
+</nav>
+
+<script src="api.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+  // Auth guard
+  if (!AttendEaseAPI.requireAuth()) return;
+
+  // Logout handlers
+  document.querySelectorAll('a[href="index.html"]').forEach(link => {
+    link.addEventListener('click', async function(e) {
+      e.preventDefault();
+      await AttendEaseAPI.logout();
+    });
+  });
+
+  let currentAttendanceData = [];
+
+  // Function to get status badge
+  function getStatusBadge(status) {
+    if (status === 'present') return '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] text-[#137333] border border-[#CEEAD6]">Present</span>';
+    if (status === 'late') return '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">Late</span>';
+    if (status === 'absent') return '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA]">Absent</span>';
+    return `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-300">${status}</span>`;
+  }
+
+  // Function to render table
+  function renderTable(data) {
+    const tbody = document.getElementById('attendance-tbody');
+    tbody.innerHTML = data.map((record, index) => {
+        const student = record.studentId || {};
+        const studentName = student.name || 'Unknown Student';
+        const studentEmail = student.email || '';
+        const rollNumber = student.rollNumber || student._id || 'N/A';
+        const photo = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(studentName) + '&background=random';
+        const status = (record.status || 'absent').toLowerCase();
+
+        return `
+        <tr class="table-row-hover bg-surface-container-lowest">
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-sm">
+              <div class="h-10 w-10 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant/30 shrink-0">
+                <img alt="${studentName}" class="w-full h-full object-cover" src="${photo}">
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label-md text-label-md text-on-surface">${studentName}</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant text-xs">${studentEmail}</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">${rollNumber}</td>
+          <td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Dept (Mock)</td>
+          <td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">08:45 AM</td>
+          <td class="py-3 px-4" id="badge-${index}">${getStatusBadge(status)}</td>
+          <td class="py-3 px-4 text-right">
+            <select class="bg-surface-container-low border border-outline-variant/50 rounded-md text-body-sm font-body-sm py-1 px-2 text-on-surface focus:ring-1 focus:ring-secondary" 
+              onchange="window.updateStatus(${index}, this.value)">
+              <option value="present" ${status==='present'?'selected':''}>Present</option>
+              <option value="absent" ${status==='absent'?'selected':''}>Absent</option>
+              <option value="late" ${status==='late'?'selected':''}>Late</option>
+              <option value="on_leave" ${status==='on_leave'?'selected':''}>On Leave</option>
+            </select>
+          </td>
+        </tr>
+      `
+    }).join('');
+  }
+
+  // Global function for the select onchange
+  window.updateStatus = function(index, newStatus) {
+    currentAttendanceData[index].status = newStatus;
+    document.getElementById('badge-' + index).innerHTML = getStatusBadge(newStatus);
+  };
+
+  // Fetch Attendance Data
+  async function fetchAttendance() {
+      const dateFilter = document.getElementById('date-filter').value;
+      const classIdMock = '5f8d04b3b54764421b7156d1'; // Mock ObjectId
+      const res = await AttendEaseAPI.getClassAttendance(classIdMock, `date=${dateFilter}`);
+      
+      if (res && res.success && res.data.data && res.data.data.length > 0) {
+          // If we have actual attendance sessions, pick the first one's records
+          currentAttendanceData = res.data.data[0].attendanceRecords || [];
+      } else {
+         // Fetch students and default to absent
+         const studentsRes = await AttendEaseAPI.getStudents();
+         if(studentsRes && studentsRes.success && studentsRes.data.length > 0) {
+             currentAttendanceData = studentsRes.data.map(s => ({
+                 studentId: s,
+                 status: 'absent'
+             }));
+         } else {
+             currentAttendanceData = [];
+         }
+      }
+      renderTable(currentAttendanceData);
+      document.getElementById('page-info').textContent = `Showing 1 to ${currentAttendanceData.length} of ${currentAttendanceData.length} entries`;
+  }
+
+
+  // Search + Filter
+  function applyFilters() {
+    const search = document.getElementById('search-filter').value.toLowerCase();
+    const filtered = currentAttendanceData.filter(r => {
+      const name = (r.studentId?.name || '').toLowerCase();
+      const id = (r.studentId?.rollNumber || '').toLowerCase();
+      return !search || name.includes(search) || id.includes(search);
+    });
+    renderTable(filtered);
+    document.getElementById('page-info').textContent = `Showing 1 to ${filtered.length} of ${filtered.length} entries`;
+  }
+
+  document.getElementById('search-filter').addEventListener('input', applyFilters);
+  document.getElementById('date-filter').addEventListener('change', fetchAttendance);
+
+  // Mark All Present Logic (Client Side Demo)
+  document.getElementById('mark-all-btn').addEventListener('click', async function() {
+    currentAttendanceData.forEach((r, i) => {
+        r.status = 'present';
+        const select = document.querySelector(`#attendance-tbody tr:nth-child(${i+1}) select`);
+        if(select) select.value = 'present';
+        document.getElementById('badge-' + i).innerHTML = getStatusBadge('present');
+    });
+    
+    this.innerHTML = '<span class="material-symbols-outlined text-sm">check_circle</span> All Marked Present';
+    this.classList.add('bg-[#10b981]');
+    this.classList.remove('bg-secondary');
+    
+    setTimeout(() => {
+      this.innerHTML = '<span class="material-symbols-outlined text-sm">done_all</span> Mark All Present';
+      this.classList.remove('bg-[#10b981]');
+      this.classList.add('bg-secondary');
+    }, 2000);
+  });
+
+  document.getElementById('save-btn').addEventListener('click', async function() {
+      const dateFilter = document.getElementById('date-filter').value;
+      const payload = {
+          classId: '5f8d04b3b54764421b7156d1', // mock object id
+          subjectId: '5f8d04b3b54764421b7156d2', // mock object id
+          date: dateFilter,
+          period: 1, // mock
+          attendanceRecords: currentAttendanceData.map(r => ({
+              studentId: r.studentId._id,
+              status: r.status,
+              remarks: ''
+          }))
+      };
+      
+      this.innerHTML = '<span class="material-symbols-outlined text-sm">sync</span> Saving...';
+      const res = await AttendEaseAPI.markAttendance(payload);
+      if(res && res.success) {
+          this.innerHTML = '<span class="material-symbols-outlined text-sm">check</span> Saved!';
+          setTimeout(() => {
+              this.innerHTML = '<span class="material-symbols-outlined text-sm">save</span> Save';
+          }, 2000);
+      } else {
+          alert('Failed to save attendance: ' + (res ? res.message : 'Unknown error'));
+          this.innerHTML = '<span class="material-symbols-outlined text-sm">save</span> Save';
+      }
+  });
+
+  // Mobile menu init
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileSidebar = document.getElementById('mobile-sidebar');
+  const mobileOverlay = document.getElementById('mobile-overlay');
+  const closeMobileNav = document.getElementById('close-mobile-nav');
+  function openMobileNav() { mobileSidebar.classList.remove('-translate-x-full'); mobileOverlay.classList.remove('opacity-0', 'pointer-events-none'); }
+  function closeMobileNavFn() { mobileSidebar.classList.add('-translate-x-full'); mobileOverlay.classList.add('opacity-0', 'pointer-events-none'); }
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileNav);
+  if (closeMobileNav) closeMobileNav.addEventListener('click', closeMobileNavFn);
+  if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobileNavFn);
+
+  // Initial fetch
+  await fetchAttendance();
+});
+</script>
+</body>
+</html>
