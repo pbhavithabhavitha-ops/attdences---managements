@@ -20,7 +20,7 @@ const protect = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, 'Token failed or expired');
   }
 
-  const user = await User.findById(decoded.userId).select('-password');
+  const user = await User.findById(decoded.userId);
 
   if (!user) {
     throw new ApiError(401, 'The user belonging to this token no longer exists');
@@ -30,7 +30,10 @@ const protect = asyncHandler(async (req, res, next) => {
     throw new ApiError(403, 'User account is deactivated');
   }
 
+  delete user.password;
+  user._id = user.id; // ensure backward compatibility
   req.user = user;
+  
   next();
 });
 

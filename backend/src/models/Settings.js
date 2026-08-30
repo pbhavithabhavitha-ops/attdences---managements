@@ -1,38 +1,92 @@
-const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+const { getDB } = require('../config/db');
 
-const settingsSchema = new mongoose.Schema(
-  {
-    institutionId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Institution'
-    },
-    minimumAttendancePercentage: {
-      type: Number,
-      default: 75
-    },
-    workingDays: {
-      type: [String],
-      enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      default: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-    },
-    lateEntryRules: {
-      allowLateEntry: {
-        type: Boolean,
-        default: true
-      },
-      lateThresholdMinutes: {
-        type: Number,
-        default: 15
-      }
+const Settings = {
+  findOne: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT * FROM settings WHERE 1=1';
+    const params = [];
+
+    if (query.institutionId === null) {
+      sql += ' AND institutionId IS NULL';
+    } else if (query.institutionId) {
+      sql += ' AND institutionId = ?';
+      params.push(query.institutionId);
     }
+
+    const stmt = db.prepare(sql);
+    const settings = stmt.get(...params);
+    
+    if (settings) {
+      if (settings.workingDays) settings.workingDays = JSON.parse(settings.workingDays);
+      if (settings.lateEntryRules) settings.lateEntryRules = JSON.parse(settings.lateEntryRules);
+    }
+    
+    return settings;
   },
-  {
-    timestamps: true
+
+  findById: (id) => {
+    const db = getDB();
+    const stmt = db.prepare('SELECT * FROM settings WHERE id = ?');
+    const settings = stmt.get(id);
+    
+    if (settings) {
+      if (settings.workingDays) settings.workingDays = JSON.parse(settings.workingDays);
+      if (settings.lateEntryRules) settings.lateEntryRules = JSON.parse(settings.lateEntryRules);
+    }
+    
+    return settings;
+  },
+
+  create: (data) => {
+    const db = getDB();
+    const id = uuidv4();
+    
+    const stmt = db.prepare(`
+      INSERT INTO settings (
+        id, institutionId, minimumAttendancePercentage, workingDays, lateEntryRules
+      ) VALUES (?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      data.institutionId || null,
+      data.minimumAttendancePercentage || 75,
+      data.workingDays ? JSON.stringify(data.workingDays) : JSON.stringify(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']),
+      data.lateEntryRules ? JSON.stringify(data.lateEntryRules) : JSON.stringify({ allowLateEntry: true, lateThresholdMinutes: 15 })
+    );
+
+    return Settings.findById(id);
+  },
+
+  findByIdAndUpdate: (id, updateData) => {
+    const db = getDB();
+    const fields = [];
+    const values = [];
+
+    if (updateData.minimumAttendancePercentage !== undefined) {
+      fields.push('minimumAttendancePercentage = ?');
+      values.push(updateData.minimumAttendancePercentage);
+    }
+    if (updateData.workingDays !== undefined) {
+      fields.push('workingDays = ?');
+      values.push(JSON.stringify(updateData.workingDays));
+    }
+    if (updateData.lateEntryRules !== undefined) {
+      fields.push('lateEntryRules = ?');
+      values.push(JSON.stringify(updateData.lateEntryRules));
+    }
+
+    if (fields.length === 0) return Settings.findById(id);
+
+    fields.push('updatedAt = CURRENT_TIMESTAMP');
+    values.push(id);
+
+    const stmt = db.prepare(`UPDATE settings SET ${fields.join(', ')} WHERE id = ?`);
+    stmt.run(...values);
+
+    return Settings.findById(id);
   }
-);
+};
 
-// We will ensure there's only one global settings document, or one per institution.
-// For now, let's allow one per institution, and one global if institutionId is null.
-settingsSchema.index({ institutionId: 1 }, { unique: true });
-
-module.exports = mongoose.model('Settings', settingsSchema);
+module.exports = Settings;

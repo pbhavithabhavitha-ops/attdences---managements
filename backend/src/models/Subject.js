@@ -1,52 +1,77 @@
-const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+const { getDB } = require('../config/db');
 
-const subjectSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Subject name is required'],
-      trim: true
-    },
-    subjectCode: {
-      type: String,
-      required: [true, 'Subject code is required'],
-      unique: true,
-      trim: true,
-      uppercase: true
-    },
-    departmentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Department',
-      required: true
-    },
-    courseId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Course',
-      required: true
-    },
-    semester: {
-      type: Number,
-      required: true
-    },
-    facultyId: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Faculty' // Supports multiple faculties
-    }],
-    credits: {
-      type: Number,
-      required: true
-    },
-    academicYear: {
-      type: String,
-      required: true
+const Subject = {
+  find: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT * FROM subjects WHERE 1=1';
+    const params = [];
+
+    if (query.departmentId) {
+      sql += ' AND departmentId = ?';
+      params.push(query.departmentId);
     }
+    if (query.courseId) {
+      sql += ' AND courseId = ?';
+      params.push(query.courseId);
+    }
+    if (query.semester) {
+      sql += ' AND semester = ?';
+      params.push(query.semester);
+    }
+    if (query.academicYear) {
+      sql += ' AND academicYear = ?';
+      params.push(query.academicYear);
+    }
+
+    const stmt = db.prepare(sql);
+    return stmt.all(...params);
   },
-  {
-    timestamps: true
+
+  findById: (id) => {
+    const db = getDB();
+    const stmt = db.prepare('SELECT * FROM subjects WHERE id = ?');
+    return stmt.get(id);
+  },
+
+  countDocuments: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT COUNT(*) as count FROM subjects WHERE 1=1';
+    const params = [];
+
+    if (query.departmentId) {
+      sql += ' AND departmentId = ?';
+      params.push(query.departmentId);
+    }
+
+    const stmt = db.prepare(sql);
+    const row = stmt.get(...params);
+    return row.count;
+  },
+
+  create: (data) => {
+    const db = getDB();
+    const id = uuidv4();
+    
+    const stmt = db.prepare(`
+      INSERT INTO subjects (
+        id, name, subjectCode, departmentId, courseId, semester, credits, academicYear
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      data.name,
+      data.subjectCode,
+      data.departmentId,
+      data.courseId,
+      data.semester,
+      data.credits,
+      data.academicYear
+    );
+
+    return Subject.findById(id);
   }
-);
+};
 
-subjectSchema.index({ departmentId: 1 });
-subjectSchema.index({ courseId: 1, semester: 1 });
-
-module.exports = mongoose.model('Subject', subjectSchema);
+module.exports = Subject;

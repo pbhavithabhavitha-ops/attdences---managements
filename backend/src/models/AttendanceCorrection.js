@@ -1,51 +1,103 @@
-const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+const { getDB } = require('../config/db');
 
-const attendanceCorrectionSchema = new mongoose.Schema(
-  {
-    studentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Student',
-      required: true
-    },
-    attendanceSessionId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Attendance',
-      required: true
-    },
-    date: {
-      type: Date,
-      required: true
-    },
-    subjectId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Subject',
-      required: true
-    },
-    reason: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    status: {
-      type: String,
-      enum: ['PENDING', 'APPROVED', 'REJECTED'],
-      default: 'PENDING'
-    },
-    reviewedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
-    reviewNotes: {
-      type: String,
-      trim: true
+const AttendanceCorrection = {
+  find: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT * FROM attendance_corrections WHERE 1=1';
+    const params = [];
+
+    if (query.status) {
+      sql += ' AND status = ?';
+      params.push(query.status);
     }
+    if (query.studentId) {
+      sql += ' AND studentId = ?';
+      params.push(query.studentId);
+    }
+
+    // Default sort by createdAt DESC since it's common for these
+    sql += ' ORDER BY createdAt DESC';
+
+    const stmt = db.prepare(sql);
+    return stmt.all(...params);
   },
-  {
-    timestamps: true
+
+  findOne: (query) => {
+    const db = getDB();
+    let sql = 'SELECT * FROM attendance_corrections WHERE 1=1';
+    const params = [];
+
+    if (query.studentId) {
+      sql += ' AND studentId = ?';
+      params.push(query.studentId);
+    }
+    if (query.attendanceSessionId) {
+      sql += ' AND attendanceSessionId = ?';
+      params.push(query.attendanceSessionId);
+    }
+    if (query.status) {
+      sql += ' AND status = ?';
+      params.push(query.status);
+    }
+
+    const stmt = db.prepare(sql);
+    return stmt.get(...params);
+  },
+
+  findById: (id) => {
+    const db = getDB();
+    const stmt = db.prepare('SELECT * FROM attendance_corrections WHERE id = ?');
+    return stmt.get(id);
+  },
+
+  create: (data) => {
+    const db = getDB();
+    const id = uuidv4();
+    
+    const stmt = db.prepare(`
+      INSERT INTO attendance_corrections (
+        id, studentId, attendanceSessionId, date, subjectId, reason, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      data.studentId,
+      data.attendanceSessionId,
+      data.date instanceof Date ? data.date.toISOString() : new Date(data.date).toISOString(),
+      data.subjectId,
+      data.reason,
+      data.status || 'PENDING'
+    );
+
+    return AttendanceCorrection.findById(id);
+  },
+
+  findByIdAndUpdate: (id, updateData) => {
+    const db = getDB();
+    const fields = [];
+    const values = [];
+
+    const allowedFields = ['status', 'reviewedBy', 'reviewNotes'];
+
+    allowedFields.forEach(field => {
+      if (updateData[field] !== undefined) {
+        fields.push(`${field} = ?`);
+        values.push(updateData[field]);
+      }
+    });
+
+    if (fields.length === 0) return AttendanceCorrection.findById(id);
+
+    fields.push('updatedAt = CURRENT_TIMESTAMP');
+    values.push(id);
+
+    const stmt = db.prepare(`UPDATE attendance_corrections SET ${fields.join(', ')} WHERE id = ?`);
+    stmt.run(...values);
+
+    return AttendanceCorrection.findById(id);
   }
-);
+};
 
-attendanceCorrectionSchema.index({ studentId: 1, status: 1 });
-attendanceCorrectionSchema.index({ attendanceSessionId: 1 });
-
-module.exports = mongoose.model('AttendanceCorrection', attendanceCorrectionSchema);
+module.exports = AttendanceCorrection;

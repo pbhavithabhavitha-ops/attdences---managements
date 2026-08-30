@@ -1,37 +1,63 @@
-const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+const { getDB } = require('../config/db');
 
-const courseSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Course name is required'],
-      trim: true
-    },
-    courseCode: {
-      type: String,
-      required: [true, 'Course code is required'],
-      unique: true,
-      trim: true,
-      uppercase: true
-    },
-    departmentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Department',
-      required: true
-    },
-    duration: {
-      type: Number, // duration in years or semesters
-      required: true
-    },
-    description: {
-      type: String
+const Course = {
+  find: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT * FROM courses WHERE 1=1';
+    const params = [];
+
+    if (query.departmentId) {
+      sql += ' AND departmentId = ?';
+      params.push(query.departmentId);
     }
+
+    const stmt = db.prepare(sql);
+    return stmt.all(...params);
   },
-  {
-    timestamps: true
+
+  findById: (id) => {
+    const db = getDB();
+    const stmt = db.prepare('SELECT * FROM courses WHERE id = ?');
+    return stmt.get(id);
+  },
+
+  countDocuments: (query = {}) => {
+    const db = getDB();
+    let sql = 'SELECT COUNT(*) as count FROM courses WHERE 1=1';
+    const params = [];
+
+    if (query.departmentId) {
+      sql += ' AND departmentId = ?';
+      params.push(query.departmentId);
+    }
+
+    const stmt = db.prepare(sql);
+    const row = stmt.get(...params);
+    return row.count;
+  },
+
+  create: (data) => {
+    const db = getDB();
+    const id = uuidv4();
+    
+    const stmt = db.prepare(`
+      INSERT INTO courses (
+        id, name, courseCode, departmentId, duration, description
+      ) VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      data.name,
+      data.courseCode,
+      data.departmentId,
+      data.duration,
+      data.description || null
+    );
+
+    return Course.findById(id);
   }
-);
+};
 
-courseSchema.index({ departmentId: 1 });
-
-module.exports = mongoose.model('Course', courseSchema);
+module.exports = Course;

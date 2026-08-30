@@ -18,15 +18,14 @@ const registerUser = async (userData) => {
     role: role || 'student'
   });
 
-  const accessToken = generateAccessToken(user._id, user.role);
-  const refreshToken = generateRefreshToken(user._id);
+  const accessToken = generateAccessToken(user.id, user.role);
+  const refreshToken = generateRefreshToken(user.id);
 
-  user.refreshTokens.push(refreshToken);
-  await user.save();
+  User.addRefreshToken(user.id, refreshToken);
 
   return {
     user: {
-      _id: user._id,
+      _id: user.id, // For backward compatibility with frontend, return as _id
       name: user.name,
       email: user.email,
       role: user.role,
@@ -38,9 +37,9 @@ const registerUser = async (userData) => {
 };
 
 const loginUser = async (email, password) => {
-  const user = await User.findOne({ email }).select('+password');
+  const user = await User.findOne({ email });
 
-  if (!user || !(await user.matchPassword(password))) {
+  if (!user || !(await User.matchPassword(password, user.password))) {
     throw new ApiError(401, 'Invalid email or password');
   }
 
@@ -48,16 +47,15 @@ const loginUser = async (email, password) => {
     throw new ApiError(403, 'Your account is deactivated');
   }
 
-  const accessToken = generateAccessToken(user._id, user.role);
-  const refreshToken = generateRefreshToken(user._id);
+  const accessToken = generateAccessToken(user.id, user.role);
+  const refreshToken = generateRefreshToken(user.id);
 
-  user.refreshTokens.push(refreshToken);
-  user.lastLogin = Date.now();
-  await user.save();
+  User.addRefreshToken(user.id, refreshToken);
+  await User.findByIdAndUpdate(user.id, { lastLogin: new Date() });
 
   return {
     user: {
-      _id: user._id,
+      _id: user.id, // backward compatible
       name: user.name,
       email: user.email,
       role: user.role,
@@ -69,9 +67,7 @@ const loginUser = async (email, password) => {
 };
 
 const logoutUser = async (userId, token) => {
-  await User.findByIdAndUpdate(userId, {
-    $pull: { refreshTokens: token }
-  });
+  User.removeRefreshToken(userId, token);
 };
 
 module.exports = {

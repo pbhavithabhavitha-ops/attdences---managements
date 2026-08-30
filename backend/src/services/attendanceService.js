@@ -5,7 +5,7 @@ const Leave = require('../models/Leave');
 const AuditLog = require('../models/AuditLog');
 const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
-const mongoose = require('mongoose');
+const { getDB } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 
 const normalizeDate = (dateString) => {
@@ -19,7 +19,7 @@ const markAttendance = async (userId, data) => {
   let facultyId = null;
   const faculty = await Faculty.findOne({ userId });
   if (faculty) {
-    facultyId = faculty._id;
+    facultyId = faculty.id;
   } else {
     throw new ApiError(403, 'User is not associated with a Faculty profile');
   }
@@ -69,8 +69,8 @@ const markAttendance = async (userId, data) => {
     userId,
     action: 'CREATE',
     resource: 'Attendance',
-    resourceId: attendance._id,
-    newData: attendance.toObject()
+    resourceId: attendance.id,
+    newData: attendance
   });
 
   // Trigger background caching update for all students in the session
@@ -80,19 +80,20 @@ const markAttendance = async (userId, data) => {
 };
 
 const calculateAttendancePercentage = async (studentId) => {
-  const stats = await Attendance.aggregate([
-    { $match: { isDeleted: false, isArchived: false } },
-    { $unwind: '$attendanceRecords' },
-    { $match: { 'attendanceRecords.studentId': new mongoose.Types.ObjectId(studentId) } },
-    {
-      $group: {
-        _id: '$subjectId',
-        totalClasses: { $sum: { $cond: [{ $eq: ['$attendanceRecords.status', 'on_leave'] }, 0, 1] } }, // on_leave doesn't count as total classes conducted for the student typically, or you can count it. Let's count it as 0 to be fair.
-        present: { $sum: { $cond: [{ $in: ['$attendanceRecords.status', ['present', 'late']] }, 1, 0] } },
-        absent: { $sum: { $cond: [{ $eq: ['$attendanceRecords.status', 'absent'] }, 1, 0] } }
-      }
-    }
-  ]);
+  const db = getDB();
+  const stmt = db.prepare(`
+    SELECT 
+      s.subjectId,
+      SUM(CASE WHEN r.status = 'on_leave' THEN 0 ELSE 1 END) as totalClasses,
+      SUM(CASE WHEN r.status IN ('present', 'late') THEN 1 ELSE 0 END) as present,
+      SUM(CASE WHEN r.status = 'absent' THEN 1 ELSE 0 END) as absent
+    FROM attendance_records r
+    JOIN attendance_sessions s ON r.sessionId = s.id
+    WHERE r.studentId = ? AND s.isDeleted = 0 AND s.isArchived = 0
+    GROUP BY s.subjectId
+  `);
+  
+  const stats = stmt.all(studentId);
 
   let totalConducted = 0;
   let totalPresent = 0;
@@ -102,7 +103,7 @@ const calculateAttendancePercentage = async (studentId) => {
     totalConducted += stat.totalClasses;
     totalPresent += stat.present;
     subjects.push({
-      subjectId: stat._id,
+      subjectId: stat.subjectId,
       totalClasses: stat.totalClasses,
       present: stat.present,
       absent: stat.absent,
@@ -121,13 +122,16 @@ const calculateAttendancePercentage = async (studentId) => {
 };
 
 const calculateStreaks = async (studentId) => {
-  const records = await Attendance.aggregate([
-    { $match: { isDeleted: false, isArchived: false } },
-    { $unwind: '$attendanceRecords' },
-    { $match: { 'attendanceRecords.studentId': new mongoose.Types.ObjectId(studentId) } },
-    { $sort: { date: 1 } },
-    { $project: { date: 1, status: '$attendanceRecords.status' } }
-  ]);
+  const db = getDB();
+  const stmt = db.prepare(`
+    SELECT s.date, r.status
+    FROM attendance_records r
+    JOIN attendance_sessions s ON r.sessionId = s.id
+    WHERE r.studentId = ? AND s.isDeleted = 0 AND s.isArchived = 0
+    ORDER BY s.date ASC
+  `);
+  
+  const records = stmt.all(studentId);
 
   let currentStreak = 0;
   let longestStreak = 0;
@@ -139,15 +143,13 @@ const calculateStreaks = async (studentId) => {
     } else if (record.status === 'absent') {
       currentStreak = 0;
     }
-    // on_leave and excused might not break the streak or increment it. We do nothing.
   }
 
   return { currentStreak, longestStreak };
 };
 
 const updateStudentAnalyticsCache = async (studentIds) => {
-  // Get settings to check minimum percentage
-  let settings = await Settings.findOne();
+  let settings = await Settings.findOne({});
   const minPercentage = settings ? settings.minimumAttendancePercentage : 75;
 
   for (const studentId of studentIds) {
@@ -158,12 +160,9 @@ const updateStudentAnalyticsCache = async (studentIds) => {
       overallAttendancePercentage: stats.overallPercentage,
       currentStreak: streaks.currentStreak,
       longestStreak: streaks.longestStreak
-    }, { new: true });
+    });
 
-    // Low Attendance Alert Notification
-    if (stats.overallPercentage > 0 && stats.overallPercentage < minPercentage) {
-      // Create notification only if we haven't recently created one
-      // Checking for existing unread alert to avoid spam
+    if (student && stats.overallPercentage > 0 && stats.overallPercentage < minPercentage) {
       const existingAlert = await Notification.findOne({
         userId: student.userId,
         type: 'ALERT',
@@ -183,33 +182,28 @@ const updateStudentAnalyticsCache = async (studentIds) => {
 };
 
 const getStudentTimeline = async (studentId, startDate, endDate) => {
-  const matchObj = { 
-    'attendanceRecords.studentId': new mongoose.Types.ObjectId(studentId),
-    isDeleted: false,
-    isArchived: false
-  };
-  
-  if (startDate || endDate) {
-    matchObj.date = {};
-    if (startDate) matchObj.date.$gte = new Date(startDate);
-    if (endDate) matchObj.date.$lte = new Date(endDate);
+  const db = getDB();
+  let sql = `
+    SELECT s.date, s.period, s.subjectId, r.status, r.remarks
+    FROM attendance_records r
+    JOIN attendance_sessions s ON r.sessionId = s.id
+    WHERE r.studentId = ? AND s.isDeleted = 0 AND s.isArchived = 0
+  `;
+  const params = [studentId];
+
+  if (startDate) {
+    sql += ' AND s.date >= ?';
+    params.push(new Date(startDate).toISOString());
+  }
+  if (endDate) {
+    sql += ' AND s.date <= ?';
+    params.push(new Date(endDate).toISOString());
   }
 
-  return Attendance.aggregate([
-    { $match: { isDeleted: false, isArchived: false } },
-    { $unwind: '$attendanceRecords' },
-    { $match: matchObj },
-    { $sort: { date: -1 } },
-    {
-      $project: {
-        date: 1,
-        period: 1,
-        subjectId: 1,
-        status: '$attendanceRecords.status',
-        remarks: '$attendanceRecords.remarks'
-      }
-    }
-  ]);
+  sql += ' ORDER BY s.date DESC';
+
+  const stmt = db.prepare(sql);
+  return stmt.all(...params);
 };
 
 module.exports = {

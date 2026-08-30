@@ -2,6 +2,7 @@ const AttendanceCorrection = require('../models/AttendanceCorrection');
 const Attendance = require('../models/Attendance');
 const AuditLog = require('../models/AuditLog');
 const ApiError = require('../utils/ApiError');
+const { getDB } = require('../config/db');
 
 const submitCorrection = async (studentId, data) => {
   const existing = await AttendanceCorrection.findOne({
@@ -29,28 +30,31 @@ const reviewCorrection = async (correctionId, reviewerId, action, reviewNotes) =
   if (!correction) throw new ApiError(404, 'Correction request not found');
   if (correction.status !== 'PENDING') throw new ApiError(400, 'Request is already processed');
 
-  correction.status = action === 'approve' ? 'APPROVED' : 'REJECTED';
-  correction.reviewedBy = reviewerId;
-  correction.reviewNotes = reviewNotes;
+  const newStatus = action === 'approve' ? 'APPROVED' : 'REJECTED';
 
-  await correction.save();
+  const updatedCorrection = await AttendanceCorrection.findByIdAndUpdate(correctionId, {
+    status: newStatus,
+    reviewedBy: reviewerId,
+    reviewNotes: reviewNotes
+  });
 
   if (action === 'approve') {
     // Audit log + Update Original Attendance
     const attendanceSession = await Attendance.findById(correction.attendanceSessionId);
     if (attendanceSession) {
-      const record = attendanceSession.attendanceRecords.find(r => r.studentId.toString() === correction.studentId.toString());
+      const record = attendanceSession.attendanceRecords.find(r => r.studentId === correction.studentId);
       if (record) {
         const oldStatus = record.status;
-        record.status = 'present'; // typically approved to present, but can be parameterized in a real app
-        record.remarks = `Correction Approved: ${correction.reason}`;
-        await attendanceSession.save();
+        
+        const db = getDB();
+        const updateStmt = db.prepare('UPDATE attendance_records SET status = ?, remarks = ? WHERE sessionId = ? AND studentId = ?');
+        updateStmt.run('present', `Correction Approved: ${correction.reason}`, attendanceSession.id, correction.studentId);
 
         await AuditLog.create({
+          userId: reviewerId,
           action: 'UPDATE',
           entity: 'Attendance',
-          entityId: attendanceSession._id,
-          performedBy: reviewerId,
+          entityId: attendanceSession.id,
           details: `Student ${correction.studentId} status changed from ${oldStatus} to present. Reason: ${correction.reason}`
         });
 
@@ -61,14 +65,51 @@ const reviewCorrection = async (correctionId, reviewerId, action, reviewNotes) =
     }
   }
 
-  return correction;
+  return updatedCorrection;
 };
 
 const getCorrections = async (filters) => {
-  return AttendanceCorrection.find(filters)
-    .populate('studentId', 'rollNumber')
-    .populate('subjectId', 'name code')
-    .sort({ createdAt: -1 });
+  const db = getDB();
+  let sql = `
+    SELECT 
+      c.*,
+      s.rollNumber as studentRollNumber,
+      sub.name as subjectName,
+      sub.subjectCode as subjectCode
+    FROM attendance_corrections c
+    LEFT JOIN students s ON c.studentId = s.id
+    LEFT JOIN subjects sub ON c.subjectId = sub.id
+    WHERE 1=1
+  `;
+  const params = [];
+
+  if (filters.studentId) {
+    sql += ' AND c.studentId = ?';
+    params.push(filters.studentId);
+  }
+  if (filters.status) {
+    sql += ' AND c.status = ?';
+    params.push(filters.status);
+  }
+
+  sql += ' ORDER BY c.createdAt DESC';
+
+  const stmt = db.prepare(sql);
+  const rows = stmt.all(...params);
+
+  // Format the output to match what frontend expects from populate
+  return rows.map(row => ({
+    ...row,
+    studentId: {
+      _id: row.studentId,
+      rollNumber: row.studentRollNumber
+    },
+    subjectId: {
+      _id: row.subjectId,
+      name: row.subjectName,
+      code: row.subjectCode
+    }
+  }));
 };
 
 module.exports = {

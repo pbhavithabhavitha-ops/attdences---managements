@@ -13,8 +13,7 @@ const applyForLeave = async (studentId, data) => {
 const updateLeaveStatus = async (leaveId, status, userId, remarks = '') => {
   const leave = await Leave.findByIdAndUpdate(
     leaveId,
-    { status, approvedBy: userId, remarks },
-    { new: true }
+    { status, approvedBy: userId, remarks }
   );
   return leave;
 };

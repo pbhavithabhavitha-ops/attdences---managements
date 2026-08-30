@@ -4,8 +4,12 @@ const getSettings = async (institutionId = null) => {
   let settings = await Settings.findOne({ institutionId });
   if (!settings) {
     // Return default settings if none exist
-    settings = new Settings({ institutionId });
-    // In production, we might save this immediately or just return the in-memory object
+    settings = { 
+      institutionId,
+      minimumAttendancePercentage: 75,
+      workingDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      lateEntryRules: { allowLateEntry: true, lateThresholdMinutes: 15 }
+    };
   }
   return settings;
 };
@@ -13,11 +17,10 @@ const getSettings = async (institutionId = null) => {
 const updateSettings = async (data, institutionId = null) => {
   let settings = await Settings.findOne({ institutionId });
   if (!settings) {
-    settings = new Settings({ institutionId, ...data });
+    settings = await Settings.create({ institutionId, ...data });
   } else {
-    Object.assign(settings, data);
+    settings = await Settings.findByIdAndUpdate(settings.id, data);
   }
-  await settings.save();
   return settings;
 };
 

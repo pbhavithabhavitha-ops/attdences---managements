@@ -1,68 +1,97 @@
-const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+const { getDB } = require('../config/db');
 const bcrypt = require('bcrypt');
 
-const userSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Name is required'],
-      trim: true
-    },
-    email: {
-      type: String,
-      required: [true, 'Email is required'],
-      unique: true,
-      match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please add a valid email'],
-      lowercase: true
-    },
-    phone: {
-      type: String
-    },
-    password: {
-      type: String,
-      required: [true, 'Password is required'],
-      minlength: 6,
-      select: false // Don't return password by default
-    },
-    role: {
-      type: String,
-      enum: ['admin', 'faculty', 'student'],
-      default: 'student'
-    },
-    profileImage: {
-      type: String,
-      default: 'default-profile.png'
-    },
-    isActive: {
-      type: Boolean,
-      default: true
-    },
-    lastLogin: {
-      type: Date
-    },
-    refreshTokens: [{ type: String }]
+const User = {
+  findOne: (query) => {
+    const db = getDB();
+    if (query.email) {
+      const stmt = db.prepare('SELECT * FROM users WHERE email = ?');
+      return stmt.get(query.email);
+    }
+    if (query._id || query.id) {
+      const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
+      return stmt.get(query._id || query.id);
+    }
+    return null;
   },
-  {
-    timestamps: true
+
+  findById: (id) => {
+    return User.findOne({ id });
+  },
+
+  create: async (data) => {
+    const db = getDB();
+    const id = uuidv4();
+    
+    // Hash password if present
+    let password = data.password;
+    if (password) {
+      const salt = await bcrypt.genSalt(10);
+      password = await bcrypt.hash(password, salt);
+    }
+
+    const stmt = db.prepare(`
+      INSERT INTO users (id, name, email, phone, password, role, profileImage, isActive)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      data.name,
+      data.email,
+      data.phone || null,
+      password,
+      data.role || 'student',
+      data.profileImage || 'default-profile.png',
+      data.isActive !== undefined ? (data.isActive ? 1 : 0) : 1
+    );
+
+    return User.findById(id);
+  },
+
+  findByIdAndUpdate: (id, updateData) => {
+    const db = getDB();
+    const fields = [];
+    const values = [];
+
+    // Map common update fields
+    if (updateData.lastLogin !== undefined) {
+      fields.push('lastLogin = ?');
+      values.push(updateData.lastLogin ? updateData.lastLogin.toISOString() : null);
+    }
+    if (updateData.isActive !== undefined) {
+      fields.push('isActive = ?');
+      values.push(updateData.isActive ? 1 : 0);
+    }
+
+    if (fields.length === 0) return User.findById(id);
+
+    fields.push('updatedAt = CURRENT_TIMESTAMP');
+    values.push(id);
+
+    const stmt = db.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`);
+    stmt.run(...values);
+
+    return User.findById(id);
+  },
+
+  matchPassword: async (enteredPassword, storedPassword) => {
+    return await bcrypt.compare(enteredPassword, storedPassword);
+  },
+
+  addRefreshToken: (userId, token) => {
+    const db = getDB();
+    const id = uuidv4();
+    const stmt = db.prepare('INSERT INTO user_refresh_tokens (id, userId, token) VALUES (?, ?, ?)');
+    stmt.run(id, userId, token);
+  },
+
+  removeRefreshToken: (userId, token) => {
+    const db = getDB();
+    const stmt = db.prepare('DELETE FROM user_refresh_tokens WHERE userId = ? AND token = ?');
+    stmt.run(userId, token);
   }
-);
-
-// Indexes
-userSchema.index({ role: 1 });
-
-// Encrypt password using bcrypt
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
-    next();
-  }
-
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-});
-
-// Match user entered password to hashed password in database
-userSchema.methods.matchPassword = async function(enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = User;

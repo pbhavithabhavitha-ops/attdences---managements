@@ -1,14 +1,14 @@
 const asyncHandler = require('../utils/asyncHandler');
 const attendanceService = require('../services/attendanceService');
-const Student = require('../models/Student');
-const Attendance = require('../models/Attendance');
-const ApiError = require('../utils/ApiError');
+const { getDB } = require('../config/db');
 
 const getRiskReport = asyncHandler(async (req, res) => {
-  // Use the cached fields in the Student model for very fast risk reports across all students
-  const students = await Student.find({})
-    .populate('userId', 'name email profileImage')
-    .lean();
+  const db = getDB();
+  const students = db.prepare(`
+    SELECT s.*, u.name as userName, u.email as userEmail, u.profileImage
+    FROM students s
+    JOIN users u ON s.userId = u.id
+  `).all();
 
   const report = {
     safe: [],
@@ -19,8 +19,8 @@ const getRiskReport = asyncHandler(async (req, res) => {
   students.forEach(student => {
     const pct = student.overallAttendancePercentage || 0;
     const data = {
-      studentId: student._id,
-      name: student.userId?.name,
+      studentId: student.id,
+      name: student.userName,
       rollNumber: student.rollNumber,
       percentage: pct,
       currentStreak: student.currentStreak || 0
@@ -50,85 +50,68 @@ const getStudentTimeline = asyncHandler(async (req, res) => {
 });
 
 const getSmartInsights = asyncHandler(async (req, res) => {
-  // 1. Most absent and Highest attendance students (using cached fields for speed)
-  const topStudents = await Student.find({})
-    .sort({ overallAttendancePercentage: -1 })
-    .limit(5)
-    .populate('userId', 'name')
-    .select('userId rollNumber overallAttendancePercentage');
+  const db = getDB();
 
-  const bottomStudents = await Student.find({})
-    .sort({ overallAttendancePercentage: 1 })
-    .limit(5)
-    .populate('userId', 'name')
-    .select('userId rollNumber overallAttendancePercentage');
+  // 1. Most absent and Highest attendance students
+  const topStudents = db.prepare(`
+    SELECT s.userId, s.rollNumber, s.overallAttendancePercentage, u.name as userName
+    FROM students s
+    JOIN users u ON s.userId = u.id
+    ORDER BY s.overallAttendancePercentage DESC
+    LIMIT 5
+  `).all().map(s => ({ ...s, userId: { name: s.userName, _id: s.userId } }));
+
+  const bottomStudents = db.prepare(`
+    SELECT s.userId, s.rollNumber, s.overallAttendancePercentage, u.name as userName
+    FROM students s
+    JOIN users u ON s.userId = u.id
+    ORDER BY s.overallAttendancePercentage ASC
+    LIMIT 5
+  `).all().map(s => ({ ...s, userId: { name: s.userName, _id: s.userId } }));
 
   // 2. Frequently missed subjects
-  const subjectStats = await Attendance.aggregate([
-    { $match: { isDeleted: false, isArchived: false } },
-    { $unwind: '$attendanceRecords' },
-    {
-      $group: {
-        _id: '$subjectId',
-        totalRecords: { $sum: 1 },
-        absentCount: { $sum: { $cond: [{ $eq: ['$attendanceRecords.status', 'absent'] }, 1, 0] } }
-      }
-    },
-    {
-      $project: {
-        subjectId: '$_id',
-        missPercentage: { 
-          $cond: [
-            { $gt: ['$totalRecords', 0] },
-            { $multiply: [{ $divide: ['$absentCount', '$totalRecords'] }, 100] },
-            0
-          ]
-        }
-      }
-    },
-    { $sort: { missPercentage: -1 } },
-    { $limit: 5 }
-  ]);
-
-  // Populate subject names
-  const Subject = require('../models/Subject');
-  const populatedSubjectStats = await Subject.populate(subjectStats, { path: 'subjectId', select: 'name subjectCode' });
+  const subjectStats = db.prepare(`
+    SELECT 
+      sess.subjectId,
+      sub.name as subjectName,
+      sub.subjectCode,
+      COUNT(r.id) as totalRecords,
+      SUM(CASE WHEN r.status = 'absent' THEN 1 ELSE 0 END) as absentCount
+    FROM attendance_records r
+    JOIN attendance_sessions sess ON r.sessionId = sess.id
+    JOIN subjects sub ON sess.subjectId = sub.id
+    WHERE sess.isDeleted = 0 AND sess.isArchived = 0
+    GROUP BY sess.subjectId
+  `).all().map(stat => ({
+    subjectId: { _id: stat.subjectId, name: stat.subjectName, subjectCode: stat.subjectCode },
+    missPercentage: stat.totalRecords > 0 ? (stat.absentCount / stat.totalRecords) * 100 : 0
+  })).sort((a, b) => b.missPercentage - a.missPercentage).slice(0, 5);
 
   // 3. Class attendance averages
-  const classStats = await Attendance.aggregate([
-    { $match: { isDeleted: false, isArchived: false } },
-    { $unwind: '$attendanceRecords' },
-    {
-      $group: {
-        _id: '$classId',
-        totalRecords: { $sum: 1 },
-        presentCount: { $sum: { $cond: [{ $in: ['$attendanceRecords.status', ['present', 'late']] }, 1, 0] } }
-      }
-    },
-    {
-      $project: {
-        classId: '$_id',
-        averageAttendance: { 
-          $cond: [
-            { $gt: ['$totalRecords', 0] },
-            { $multiply: [{ $divide: ['$presentCount', '$totalRecords'] }, 100] },
-            0
-          ]
-        }
-      }
-    }
-  ]);
-
-  const ClassModel = require('../models/Class');
-  const populatedClassStats = await ClassModel.populate(classStats, { path: 'classId', select: 'name semester' });
+  const classStats = db.prepare(`
+    SELECT 
+      sess.classId,
+      c.name as className,
+      c.semester,
+      COUNT(r.id) as totalRecords,
+      SUM(CASE WHEN r.status IN ('present', 'late') THEN 1 ELSE 0 END) as presentCount
+    FROM attendance_records r
+    JOIN attendance_sessions sess ON r.sessionId = sess.id
+    JOIN classes c ON sess.classId = c.id
+    WHERE sess.isDeleted = 0 AND sess.isArchived = 0
+    GROUP BY sess.classId
+  `).all().map(stat => ({
+    classId: { _id: stat.classId, name: stat.className, semester: stat.semester },
+    averageAttendance: stat.totalRecords > 0 ? (stat.presentCount / stat.totalRecords) * 100 : 0
+  }));
 
   res.status(200).json({
     success: true,
     data: {
       highestAttendance: topStudents,
       mostAbsent: bottomStudents,
-      frequentlyMissedSubjects: populatedSubjectStats,
-      classAverages: populatedClassStats
+      frequentlyMissedSubjects: subjectStats,
+      classAverages: classStats
     }
   });
 });
