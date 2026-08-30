@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/attendease_website/index.html" },
+    { "source": "/(.*)", "destination": "/attendease_website/$1" }
+  ]
+}
